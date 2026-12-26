@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview desk prototype</title>
+<meta name="claude:search" content="A clickable prototype of an admin dashboard for running Persian text interviews over Telegram accounts. A person plays the candidate on a simulated phone and watches answers, takeover, queue, accounts, imports and settings update beside it. White and lapis blue app layout with made-up data; similar to a support inbox or CRM mock-up.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1330);--ink:light-dark(#141a3a,#eef0fb);--soft:light-dark(#575d7c,#aab0d2);
+--line:light-dark(#dcdfec,#2b3263);--fill:light-dark(#f1f3fa,#181f45);--side:light-dark(#1b2a78,#090d24);
+--teal:light-dark(#087a80,#4fd0d3);--onteal:light-dark(#ffffff,#06282a);--tealbg:light-dark(#d9f1f0,#123f49);
+--red:light-dark(#b3203b,#ff8c9f);--redbg:light-dark(#fce3e7,#4a1a2c);--wall:light-dark(#bfe0e4,#12333f);
+--mine:light-dark(#ffffff,#1c2650);--theirs:light-dark(#d9f5d6,#1f5150)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Vazirmatn,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1{font-size:28px;line-height:1.15;font-weight:800;margin:0}
+h2{font-size:17px;font-weight:700;margin:0 0 10px}
+p{margin:0}
+small,.soft{color:var(--soft);font-size:13px}
+.app{height:100%;display:grid;grid-template-columns:204px minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr)}
+.side{background:var(--side);color:#fff;padding:20px 12px;display:flex;flex-direction:column;gap:3px;overflow:auto}
+.side b{font-size:19px;font-weight:800;padding:0 10px 14px}
+.side button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px;border-radius:8px;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#d6dbf7;white-space:nowrap}
+.side button:hover{background:#ffffff1c}
+.side button:focus-visible{outline:3px solid #7fe3e5}
+.side button[aria-current=page]{background:#fff;color:#1b2a78;font-weight:700}
+.side i{font-style:normal;font-size:13px;font-weight:700;background:#b3203b;color:#fff;border-radius:9px;padding:0 7px}
+.side p{margin-top:auto;padding:14px 10px 0;font-size:13px;color:#c3caf0}
+main,.dock,.phone,.msgs{min-height:0}
+main{overflow:auto;container-type:inline-size;padding:22px 24px 40px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.head h1{margin-inline-end:auto}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:44px;font-weight:600}
+.btn:hover{background:var(--fill)}
+.btn.go{background:var(--teal);color:var(--onteal);border-color:var(--teal)}
+.btn.no{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input:not([type=checkbox]),select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 11px;min-height:44px;font-size:16px;width:100%}
+textarea{line-height:1.7;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal);margin:0;vertical-align:middle}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600;background:var(--fill);white-space:nowrap}
+.tag.ok{background:var(--tealbg);color:var(--teal)}.tag.bad{background:var(--redbg);color:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--soft);font-weight:600}
+th button{all:unset;cursor:pointer}
+td a,.link{all:unset;cursor:pointer;font-weight:700;color:var(--teal)}
+td a:hover,.link:hover{text-decoration:underline}
+.link:focus-visible{outline:3px solid var(--teal)}
+/* overview */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;margin-bottom:28px}
+.figs strong{display:block;font-size:42px;line-height:1;font-weight:800;margin-bottom:6px}
+.two{display:grid;gap:32px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:12px;align-items:center;margin-bottom:8px}
+.bar span{height:32px;background:var(--fill);border-radius:5px;overflow:hidden}
+.bar span b{display:block;height:100%;background:var(--teal)}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line);padding:11px 0;display:flex;gap:10px;justify-content:space-between;align-items:center}
+/* conversations */
+.conv{display:grid;gap:18px}
+.people{max-height:124px;overflow:auto;border-block:1px solid var(--line)}
+.people button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:9px 10px;border-bottom:1px solid var(--line)}
+.people button:hover{background:var(--fill)}
+.people button:focus-visible{outline:3px solid var(--teal);outline-offset:-3px}
+.people button[aria-current=true]{background:var(--tealbg)}
+.people span{display:flex;justify-content:space-between;gap:6px}
+.thread{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:clamp(430px,calc(100vh - 190px),760px)}
+.bannr{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--fill)}
+.m{max-width:84%;padding:8px 12px;border-radius:12px;font-size:15px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
+.m small{display:block;font-size:13px;direction:ltr;text-align:end;opacity:.85}
+.thread .m.c{align-self:flex-start;background:var(--bg)}
+.thread .m.a,.thread .m.h{align-self:flex-end;background:var(--tealbg)}
+.thread .m.h{background:light-dark(#dfe4fb,#2c3a80)}
+.m.s{align-self:center;max-width:94%;background:none;color:var(--soft);font-size:13px;text-align:center;padding:2px 8px}
+.wait{padding:9px 14px;font-size:14px;font-weight:600;background:var(--tealbg);color:var(--teal);font-variant-numeric:tabular-nums}
+.wait.stop{background:var(--redbg);color:var(--red)}
+.comp{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.ans dt{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:9px}
+.ans dd{margin:0 0 9px;font-weight:700;font-size:17px}
+.ans dd del{font-weight:400;color:var(--soft);margin-inline-end:6px}
+.ans dd small{display:block;font-weight:400}
+.ans dl{margin:0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+label{font-size:13px;color:var(--soft);display:block}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.form{display:grid;gap:14px;margin-bottom:28px}
+/* phone */
+.dock{width:348px;border-inline-start:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}
+.dock[hidden]{display:none}
+.dtop{padding:12px 14px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.phone{flex:1;margin:0 14px;border:7px solid light-dark(#141a3a,#000417);border-radius:30px;overflow:hidden;display:flex;flex-direction:column;background:var(--wall)}
+.phead{background:var(--bg);padding:9px 14px;display:flex;gap:10px;align-items:center;direction:rtl}
+.phead svg{flex:none}
+.phead b{display:block;line-height:1.3}
+.phone .msgs{background:none;padding:10px}
+.phone .m.a,.phone .m.h{align-self:flex-start;background:var(--mine)}
+.phone .m.c{align-self:flex-end;background:var(--theirs)}
+.chips{padding:10px 14px 14px;max-height:44%;overflow:auto}
+.chips button{display:block;width:100%;text-align:start;border:1px solid var(--teal);background:var(--bg);border-radius:10px;padding:6px 12px;margin-top:7px;min-height:44px;line-height:1.5}
+.chips button:hover{background:var(--tealbg)}
+.chips button small{display:block;direction:ltr;text-align:left}
+.chips button.x{border-color:var(--red)}
+dialog{border:0;border-radius:16px;padding:24px;width:min(520px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0a0f2ba6}
+dialog h2{font-size:22px}
+pre{background:var(--fill);padding:12px;border-radius:8px;overflow:auto;max-height:220px;font:13px/1.6 ui-monospace,Menlo,monospace;margin:12px 0}
+.qr{display:block;width:190px;margin:14px auto;background:#fff;padding:12px;border-radius:12px}
+@container(min-width:600px){.conv{grid-template-columns:200px minmax(0,1fr)}.people{max-height:clamp(430px,calc(100vh - 190px),760px);grid-row:span 2}}
+@container(min-width:780px){.two{grid-template-columns:1.2fr 1fr}}
+@container(min-width:780px){.conv{grid-template-columns:190px minmax(0,1fr) 200px}.people{grid-row:auto}}
+@media(max-width:700px){.dock{position:fixed;inset-block:0;inset-inline-end:0;z-index:5;width:min(348px,100vw);box-shadow:-10px 0 40px #0a0f2b40}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}.side{grid-column:1/-1}
+.side{flex-direction:row;padding:8px 12px;align-items:center}.side{flex-wrap:wrap}.side b{padding:0 8px;white-space:nowrap;flex:none}.side p{display:none}.side button{flex:none}main{padding:16px 16px 40px}}
+@media(max-width:600px){.side{flex-wrap:nowrap}.side b{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side" id="nav" aria-label="Areas"></nav>
+<main id="main"></main>
+<aside class="dock" id="dock" aria-label="Candidate's phone"></aside>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=s=>`<span dir="auto">${esc(s)}</span>`;
+
+/* ---------- sample data ---------- */
+const AREAS=['Overview','Candidates','Conversations','Imports','Queue','Telegram accounts','Settings'];
+// name, username, code, batch, status, furthest stage (0 queued,1 contacted,2 replied,3 started,4 completed), city, age, hours, skills, start, account
+const ROWS=[
+['سارا محمدی','sample-sara','04821',2,'Contacted',1,,,,,,0],
+['علی رضایی','sample-ali','04822',2,'Completed',4,'Tehran',31,20,'Sales, Excel','2027-01-05',0],
+['مریم کاظمی','sample-maryam','00417',1,'Completed',4,'Isfahan',24,12,'Writing','2027-01-10',1],
+['رضا احمدی','sample-reza','00418',1,'Needs review',3,'Karaj',29,,,,1],
+['نگار حسینی','sample-negar','04823',2,'In progress',3,'Shiraz',27,15,,,0],
+['امیر صادقی','sample-amir','00419',1,'Completed',4,'Tehran',35,30,'Sales, Driving','2027-01-02',2],
+['زهرا کریمی','sample-zahra','04824',2,'Awaiting consent',2,,,,,,3],
+['حسین موسوی','sample-hossein','00420',1,'Stopped',2,,,,,,1],
+['الهام نوری','sample-elham','00421',1,'Completed',4,'Mashhad',22,18,'Photoshop, Content','2027-01-21',0],
+['کیان شریفی','sample-kian','04825',2,'Contacted',1,,,,,,3],
+['پریسا جعفری','sample-parisa','00422',1,'Completed',4,'Tehran',26,25,'Content, Writing','2027-01-15',2],
+['مهدی اکبری','sample-mehdi','04826',2,'In progress',3,'Tabriz',33,,,,1],
+['لیلا قاسمی','sample-leila','00423',1,'Needs review',2,,,,,,0],
+['بهنام رستمی','sample-behnam','04827',2,'Contacted',1,,,,,,1],
+['شیما فتحی','sample-shima','00424',1,'Completed',4,'Rasht',28,10,'Excel','2027-01-08',1],
+['نیما یوسفی','sample-nima','04828',2,'Queued',0],
+['مینا صالحی','sample-mina','04829',2,'Queued',0],
+['فرهاد کمالی','sample-farhad','04830',2,'Queued',0],
+['آیدا زارع','sample-aida','04831',2,'Queued',0],
+['سینا مرادی','sample-sina','04832',2,'Queued',0]];
+const NEW=[['هدیه ملکی','sample-hediye','05101'],['پویا عزیزی','sample-pouya','05102'],['ترانه شاهی','sample-taraneh','05103'],['کامران بیات','sample-kamran','05104']];
+
+const fresh=()=>({
+ view:'Conversations',open:0,phone:innerWidth>1000,min:14*60+20,paused:false,left:null,dlg:null,draft:'',imports:0,sel:[],
+ f:{s:'',status:'',batch:'',city:'',a1:'',a2:'',skill:'',mode:'all'},sort:['name',1],
+ org:'آفتاب',bot:'دستیار آفتاب',
+ tpl:{
+  intro:'سلام {name} عزیز 👋\nاز طرف {org} پیام می‌دیم. شما قبلاً در کمپین ما ثبت‌نام کرده بودید.\nکد ثبت‌نام شما {code} است. با کدی که دارید یکیه؟',
+  consent:'ممنونم. من {bot} هستم، یک دستیار هوش مصنوعی، و چند سؤال کوتاه می‌پرسم.\nپاسخ‌هاتون ذخیره می‌شه و برای پردازش به یک سرویس هوش مصنوعی خارجی فرستاده می‌شه. هر وقت خواستید، فقط بنویسید «توقف».\nموافقید شروع کنیم؟',
+  done:'خیلی ممنون از وقتی که گذاشتید 🌷 مصاحبه تموم شد و پاسخ‌هاتون ثبت شد.',
+  human:'حتماً. به همکارانم اطلاع دادم و یک نفر از تیم همین‌جا به شما پاسخ می‌ده.',
+  after:'پیام شما رسید، ممنون. به تیم اطلاع دادم.',
+  media:'ممنون، ولی من فقط پیام متنی رو می‌تونم بخونم. ممکنه لطفاً بنویسید؟'},
+ qs:[
+  {k:'city',label:'Current city',type:'Text',fa:'الان در کدوم شهر زندگی می‌کنید؟',req:true,on:true},
+  {k:'age',label:'Age',type:'Number',fa:'چند سالتونه؟',req:true,on:true},
+  {k:'hours',label:'Hours per week',type:'Number',fa:'هفته‌ای چند ساعت برای همکاری وقت دارید؟',req:true,on:true},
+  {k:'skills',label:'Skills',type:'Multiple select',fa:'چه مهارت‌هایی دارید؟',req:true,on:true},
+  {k:'start',label:'Start date',type:'Date',fa:'از چه تاریخی می‌تونید شروع کنید؟',req:false,on:true}],
+ acc:[
+  {n:'آفتاب | مصاحبه ۱',u:'sample-account-1',st:'Connected',on:true},
+  {n:'آفتاب | مصاحبه ۲',u:'sample-account-2',st:'Connected',on:true},
+  {n:'آفتاب | مصاحبه ۳',u:'sample-account-3',st:'Connected',on:true},
+  {n:'آفتاب | مصاحبه ۴',u:'sample-account-4',st:'Restricted',on:true}],
+ batches:[
+  {f:'campaign-dec-24.csv',d:'24 Dec, 10:12',t:10,i:8,x:1,e:1,w:[]},
+  {f:'campaign-dec-26.xlsx',d:'26 Dec, 09:40',t:14,i:12,x:2,e:0,w:[]}],
+ c:ROWS.map((r,id)=>({id,name:r[0],u:r[1],code:r[2],batch:r[3],st:r[4],rank:r[5],city:r[6],age:r[7],hours:r[8],skills:r[9],start:r[10],acc:r[11]??null})),
+ chats:{}});
+let S=fresh(), clock=null;
+
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const night=()=>S.min>=22*60||S.min<8*60;
+const fill=(t,c)=>t.replace('{name}',c.name.split(' ')[0]).replace('{org}',S.org).replace('{code}',c.code).replace('{bot}',S.bot);
+
+/* ---------- conversations ---------- */
+function chat(id){
+ if(S.chats[id])return S.chats[id];
+ const c=S.c[id],h={msgs:[],mode:'ai',step:'code',ans:{},snap:null,pend:[],clar:0,unread:0,fixed:false,note:''};
+ let t=id?10*60+id*7:S.min-6;
+ const say=(f,x)=>h.msgs.push({f,t:x,m:hm(t+=2)});
+ say('a',fill(S.tpl.intro,c));
+ if(id&&c.rank>1){
+  say('c','بله، درسته');say('a',fill(S.tpl.consent,c));h.step='consent';
+  if(c.st==='Stopped'){say('c','نه، لطفاً ادامه ندید');say('s','The candidate said no. No more automatic messages.');h.step='end';h.mode='off'}
+  else if(c.rank===2&&c.st==='Needs review'){say('c','می‌خوام با یک نفر صحبت کنم');say('a',S.tpl.human);say('s','The candidate asked for a person.');h.mode='paused';h.unread=1}
+  if(c.rank>2){
+   say('c','بله موافقم');say('s','AI consent recorded. The questions are fixed for this interview.');h.step='ask';h.snap=S.qs.map(q=>({...q}));
+   const txt={city:v=>({Tehran:'تهران',Isfahan:'اصفهان',Karaj:'کرج',Shiraz:'شیراز',Mashhad:'مشهد',Tabriz:'تبریز',Rasht:'رشت'}[v])+' زندگی می‌کنم',age:v=>v.toLocaleString('fa-IR')+' سالمه',hours:v=>'حدود '+v.toLocaleString('fa-IR')+' ساعت',skills:v=>v.split(', ').map(s=>({Sales:'فروش',Excel:'اکسل',Writing:'نویسندگی',Driving:'رانندگی',Photoshop:'فتوشاپ',Content:'تولید محتوا'}[s])).join(' و '),start:v=>new Date(v+'T12:00').toLocaleDateString('fa-IR',{day:'numeric',month:'long'})};
+   for(const q of h.snap){say('a',q.fa);if(c[q.k]==null)break;const x=txt[q.k](c[q.k]);say('c',x);h.ans[q.k]={v:c[q.k],src:x}}
+   if(c.st==='Completed'){say('a',S.tpl.done);h.step='done'}
+   if(c.st==='Needs review'){say('c','ترجیح می‌دم نگم');say('s','A required question was refused. A person needs to look at this.');h.mode='paused';h.unread=1}
+  }}
+ return S.chats[id]=h}
+const L=()=>chat(0);
+const put=(id,f,t)=>{chat(id).msgs.push({f,t,m:hm(S.min)})};
+function setSt(id,st,rank){const c=S.c[id];c.st=st;if(rank)c.rank=Math.max(c.rank,rank)}
+function next(h){return (h.snap||[]).find(q=>q.on&&!(q.k in h.ans))}
+
+/* Scripted replies the visitor can pick for the candidate */
+const BY={
+ code:[['بله، همینه','Yes, that is my code','yes'],['نه، کد من فرق داره','No, my code is different','diff']],
+ consent:[['بله، موافقم','Yes, I agree','agree'],['مطمئن نیستم','I am not sure','unsure'],['نه، موافق نیستم','No, I do not agree','decline']],
+ city:[['اصالتاً اصفهانیم ولی الان تهران زندگی می‌کنم و ۲۷ سالمه','From Isfahan, living in Tehran, 27 (two answers at once)','',{city:'Tehran',age:27}],['shiraz zendegi mikonam','“I live in Shiraz”, typed in Finglish','',{city:'Shiraz'}]],
+ age:[['۲۷ سالمه','I am 27','',{age:27}],['ترجیح می‌دم نگم','I would rather not say','skip']],
+ hours:[['حدود ۱۵ ساعت','About 15 hours','',{hours:15}],['بستگی داره','It depends','vague'],['حقوقش چقدره؟','What is the pay?','pay']],
+ skills:[['فتوشاپ و تولید محتوا','Photoshop and content','',{skills:'Photoshop, Content'}],['🎤 پیام صوتی ۰:۱۲','A voice message','media']],
+ start:[['از اول بهمن','From 1 Bahman','',{start:'2027-01-21'}],['ترجیح می‌دم نگم','I would rather not say (optional question)','skip']],
+ done:[['یک سؤال دیگه هم داشتم','I had one more question','after']]};
+const FIX=['ببخشید، ۲۶ سالمه','Sorry, I am 26 (a correction)','fix',{age:26}],
+ PERSON=['می‌خوام با یک نفر صحبت کنم','I want to talk to a person','person'],STOP=['توقف','Stop','stop'];
+function chips(){
+ const h=L();if(h.step==='end')return[];
+ if(h.step==='done')return h.pend.length||h.ack?[]:BY.done;
+ const out=[],got=Object.assign({},...h.pend.map(p=>p[3]||{}));
+ if(!h.pend.length){
+  if(h.step!=='ask')out.push(...BY[h.step]);
+  else{const q=next(h);if(q)out.push(...(BY[q.k]||[['این یک پاسخ نمونه است','A sample answer','',{[q.k]:'Sample answer'}]]))}}
+ else if(h.step==='ask'&&!h.pend.some(p=>p[2]==='more'))out.push(['یه لحظه، کامل‌ترش می‌کنم','One moment, adding to that (restarts the wait)','more']);
+ if(h.step==='ask'&&!h.fixed&&(got.age===27||h.ans.age?.v===27))out.push(FIX);
+ if(h.mode==='human')out.push(['ممنون از پاسختون','Thanks for your reply','more']);
+ else if(h.mode==='ai')out.push(PERSON);
+ out.push(STOP);return out}
+
+function candidate(i){
+ const r=chips()[i],h=L();if(!r)return;
+ put(0,'c',r[0]);if(S.c[0].rank<2)S.c[0].rank=2;
+ if(r[2]==='stop'){halt();h.pend=[];h.mode='off';h.step='end';setSt(0,'Stopped');put(0,'s','The candidate asked to stop. Automation ended at once, without waiting.');return draw()}
+ if(r[2]==='person'){halt();h.pend=[];h.mode='paused';h.unread=1;setSt(0,'Needs review');put(0,'a',S.tpl.human);put(0,'s','The candidate asked for a person.');return draw()}
+ if(r[2]==='fix')h.fixed=true;
+ h.pend.push(r);
+ if(h.mode==='ai')wait();else h.unread++;
+ draw()}
+function wait(){halt();S.left=60;const t0=Date.now();clock=setInterval(()=>{S.left=60-(Date.now()-t0)/50;if(S.left<=0){halt();fire()}else tick()},100)}
+function halt(){clearInterval(clock);clock=null;S.left=null}
+function tick(){document.querySelectorAll('.cd').forEach(e=>e.textContent=Math.ceil(S.left))}
+
+function fire(){
+ const h=L(),c=S.c[0];if(h.mode!=='ai'||!h.pend.length)return draw();
+ if(!S.acc[c.acc].on){h.hold=true;h.unread=1;put(0,'s','The reply is on hold because this Telegram account is off. It will not move to another account.');return draw()}
+ S.min=Math.min(S.min+1,24*60-1);
+ const batch=h.pend,last=[...batch].reverse().find(p=>p[2]!=='more')||batch[0],d=last[2];h.pend=[];
+ const say=t=>put(0,'a',t),review=why=>{h.mode='paused';h.unread=1;setSt(0,'Needs review');put(0,'s',why)};
+ if(h.step==='code'){
+  if(d==='yes'){h.step='consent';setSt(0,'Awaiting consent',2);say(fill(S.tpl.consent,c))}
+  else{say('ممنون که گفتید. موضوع رو بررسی می‌کنیم.');review('The code did not match. A person needs to look at this.')}}
+ else if(h.step==='consent'){
+  if(d==='agree'){h.step='ask';h.snap=S.qs.filter(q=>q.on).map(q=>({...q}));setSt(0,'In progress',3);put(0,'s','AI consent recorded. The questions are fixed for this interview.');const q=next(h);q?say('عالی، شروع کنیم 🙂 '+q.fa):finish(h,say)}
+  else if(d==='unsure')say('مشکلی نیست، عجله‌ای ندارید. فقط اگر موافق باشید شروع می‌کنم. برای شروع بنویسید «موافقم».');
+  else{h.step='end';h.mode='off';setSt(0,'Stopped');put(0,'s','No consent. Nothing was sent to the AI and no more messages will go out.')}}
+ else if(h.step==='ask'){
+  let gave=false,fixed=false;
+  for(const p of batch)for(const[k,v]of Object.entries(p[3]||{})){const o=h.ans[k];if(o&&o.v!==v)fixed=true;h.ans[k]={v,src:p[0],old:o&&o.v!==v?o.v:o?.old};c[k]=v;gave=true}
+  const q=next(h),pre=fixed?'ممنون، اصلاح شد. ':gave?'ممنونم. ':'';
+  if(batch.some(p=>p[2]==='pay'))say('درباره حقوق اطلاعات دقیقی ندارم و نمی‌خوام حدس بزنم. اگر بخواید، به تیم می‌گم پاسخ بدن. تا اون موقع: '+q.fa);
+  else if(batch.some(p=>p[2]==='media'))say(S.tpl.media);
+  else if(batch.some(p=>p[2]==='vague')){
+   if(++h.clar>2)review('Still unclear after two follow-up questions. A person needs to look at this.');
+   else say(h.clar===1?'متوجهم. یک عدد تقریبی هم کافیه، مثلاً ۱۰ یا ۲۰ ساعت؟':'اگر بخواید یک هفته معمولی رو در نظر بگیرید، حدوداً چند ساعت می‌شه؟')}
+  else if(batch.some(p=>p[2]==='skip')){
+   if(q.req)review('A required question was refused. A person needs to look at this.');
+   else{h.ans[q.k]={v:'Skipped',src:last[0]};const n=next(h);n?say('مشکلی نیست. '+n.fa):finish(h,say)}}
+  else q?say(pre+q.fa):finish(h,say)}
+ else if(h.step==='done'&&!h.ack){h.ack=true;h.unread=1;say(S.tpl.after);put(0,'s','New message after completion. The interview does not restart.')}
+ draw()}
+function finish(h,say){h.step='done';setSt(0,'Completed',4);say(S.tpl.done)}
+
+/* ---------- views ---------- */
+const tag=s=>`<span class="tag ${/Completed|Connected|Sending|Ready/.test(s)?'ok':/review|Stopped|Restricted|Off|Paused|Closed/.test(s)?'bad':''}">${esc(s)}</span>`;
+const head=(t,x='')=>`<div class="head"><h1>${t}</h1>${x}${S.phone?'':'<button class="btn go" data-a="phone">Show candidate\'s phone</button>'}</div>`;
+const btn=(t,a,v='',c='',off=false)=>`<button class="btn ${c}" data-a="${a}" data-v="${esc(v)}" ${off?'disabled':''}>${t}</button>`;
+const active=i=>S.c.filter(c=>c.acc===i&&c.rank>0&&!['Completed','Stopped','Closed'].includes(c.st)).length;
+const opts=(l,v,all)=>`<option value="">${all}</option>`+l.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+
+const V={
+'Overview'(){
+ const n=k=>S.c.filter(c=>c.rank>=k).length,sts=s=>S.c.filter(c=>c.st===s),f=[['Imported',n(0)],['Contacted',n(1)],['Replied',n(2)],['Started',n(3)],['Completed',n(4)]];
+ const pct=(a,b)=>b?Math.round(a/b*100)+'%':'0%';
+ const todo=[...sts('Needs review').map(c=>`<li><span>${fa(c.name)}<br><small>Waiting for a person</small></span><button class="link" data-a="open" data-v="${c.id}">Open chat</button></li>`),
+  ...S.acc.map((a,i)=>a.st==='Restricted'||!a.on?`<li><span>${fa(a.n)}<br><small>${a.on?'Restricted by Telegram':'Turned off'}, ${active(i)} active chats on hold</small></span><button class="link" data-a="go" data-v="Telegram accounts">View account</button></li>`:''),
+  S.paused?`<li><span>The queue is paused</span><button class="link" data-a="go" data-v="Queue">View queue</button></li>`:''].join('');
+ return head('Overview')+`<div class="figs"><div><strong>${pct(n(2),n(1))}</strong>Response rate<br><small>${n(2)} of ${n(1)} contacted</small></div><div><strong>${pct(n(4),n(3))}</strong>Completion rate<br><small>${n(4)} of ${n(3)} started</small></div><div><strong>${sts('In progress').length}</strong>In progress</div><div><strong>${sts('Queued').length}</strong>Waiting in queue</div></div>
+ <div class="two"><section><h2>From import to finished interview</h2>${f.map(x=>`<div class="bar">${x[0]}<span><b style="width:${x[1]/f[0][1]*100}%"></b></span><b>${x[1]}</b></div>`).join('')}</section>
+ <section><h2>Needs your attention</h2><ul class="list">${todo||'<li>Nothing right now</li>'}</ul></section></div>`},
+
+'Candidates'(){
+ const l=found(),F=S.f,on=S.sel.length;
+ const inp=(k,t,x='')=>`<label>${t}<input id="f-${k}" data-f="${k}" value="${esc(F[k])}" ${x}></label>`,sel=(k,t,o,all)=>`<label>${t}<select id="f-${k}" data-f="${k}">${opts(o,F[k],all)}</select></label>`;
+ const th=(k,t)=>`<th><button data-a="sort" data-v="${k}">${t}${S.sort[0]===k?(S.sort[1]>0?' ↑':' ↓'):''}</button></th>`;
+ return head('Candidates',btn(`Export ${on||l.length} ${on?'selected':'shown'}`,'export','','go',!l.length&&!on))+`
+ <div class="filters">${inp('s','Search','placeholder="Name or @username"')}${sel('status','Status',[...new Set(S.c.map(c=>c.st))],'Any status')}${sel('batch','Import file',S.batches.map(b=>b.f),'Any file')}${sel('city','City',[...new Set(S.c.map(c=>c.city).filter(Boolean))].sort(),'Any city')}${inp('a1','Age from','inputmode="numeric"')}${inp('a2','Age to','inputmode="numeric"')}${sel('skill','Skill',['Content','Driving','Excel','Photoshop','Sales','Writing'],'Any skill')}<label>Combine filters<select id="f-mode" data-f="mode"><option value="all" ${F.mode==='all'?'selected':''}>Match all</option><option value="any" ${F.mode==='any'?'selected':''}>Match any</option></select></label></div>
+ <div class="row"><small>${l.length} of ${S.c.length} candidates</small><button class="link" data-a="clear">Clear filters</button></div>
+ <div class="scroll"><table><thead><tr><th></th>${th('name','Name')}${th('u','Username')}${th('st','Status')}${th('city','City')}${th('age','Age')}${th('hours','Hours')}${th('skills','Skills')}<th>Code</th></tr></thead><tbody>${l.map(c=>`<tr><td><input type="checkbox" id="sel-${c.id}" data-sel="${c.id}" aria-label="Select ${esc(c.name)}" ${S.sel.includes(c.id)?'checked':''}></td><td>${c.rank?`<button class="link" data-a="open" data-v="${c.id}">${fa(c.name)}</button>`:fa(c.name)}</td><td>@${esc(c.u)}</td><td>${tag(c.st)}</td><td>${esc(c.city)}</td><td>${esc(c.age)}</td><td>${esc(c.hours)}</td><td>${esc(c.skills)}</td><td>${esc(c.code)}</td></tr>`).join('')}</tbody></table></div>`},
+
+'Conversations'(){
+ const l=S.c.filter(c=>c.rank>0),c=S.c[S.open],h=chat(c.id),q=h.snap||S.qs.filter(q=>q.on),a=S.acc[c.acc];
+ const who={a:S.bot,h:'You',c:''},done=Object.keys(h.ans).length;
+ const state=h.mode==='human'?'<div class="wait">You are in control. Automatic replies are off.</div>':h.mode==='paused'?'<div class="wait stop">Automatic replies are paused. Take over to answer.</div>':h.hold&&!a.on?'<div class="wait stop">On hold: this Telegram account is off.</div>':a.st==='Restricted'&&h.mode==='ai'&&h.step!=='done'?'<div class="wait stop">On hold: Telegram has restricted this account.</div>':c.id===0&&S.left!=null?`<div class="wait">Replying in <span class="cd">${Math.ceil(S.left)}</span> seconds, unless another message arrives</div>`:'';
+ const live=!['off'].includes(h.mode);
+ return head('Conversations')+`<div class="conv"><div class="people" id="people">${l.map(x=>{const u=chat(x.id).unread;return`<button data-a="open" data-v="${x.id}" aria-current="${x.id===c.id}"><span><b>${fa(x.name)}</b>${u?`<span class="tag bad">${u} new</span>`:''}</span><small>${esc(x.st)}</small></button>`}).join('')}</div>
+ <section class="thread"><div class="bannr"><div><b>${fa(c.name)}</b> <small>@${esc(c.u)}</small><br><small>From ${fa(a.n)}</small></div><div class="row">${!live?'':h.mode==='human'?btn('Resume AI','resume','','go',h.step==='done')+btn('Close chat','close','','no'):btn('Take over','take','','go')}</div></div>
+ <div class="msgs" id="msgs">${h.msgs.map(m=>`<div class="m ${m.f}" dir="auto">${esc(m.t)}${m.f==='s'?'':`<small>${who[m.f]?`<bdi>${esc(who[m.f])}</bdi>, `:''}${m.m}</small>`}</div>`).join('')}</div>${state}
+ ${h.mode==='human'?`<form class="comp" id="comp"><input id="draft" data-d="draft" dir="auto" placeholder="Write a reply" aria-label="Write a reply" value="${esc(S.draft)}"><button class="btn go">Send</button></form>`:''}</section>
+ <section class="ans"><h2>Answers <small>${done} of ${q.length}</small></h2><dl>${q.map(x=>{const v=h.ans[x.k];return`<dt>${esc(x.label)}${x.req?'':' (optional)'}</dt><dd>${v?`${v.old!=null?`<del>${esc(v.old)}</del>`:''}${esc(v.v)}<small dir="auto">«${esc(v.src)}»</small>`:'<small>Not answered yet</small>'}</dd>`}).join('')}</dl></section></div>`},
+
+'Imports'(){
+ return head('Imports',btn('Import the sample file','import','','go'))+`<p style="max-width:65ch;margin-bottom:18px">Files have three columns: name, Telegram username and confirmation code. Import the sample file twice to see how repeated people are skipped.</p>
+ <div class="scroll"><table><thead><tr><th>File</th><th>Added</th><th>Rows</th><th>Imported</th><th>Duplicates</th><th>Errors</th></tr></thead><tbody>${[...S.batches].reverse().map(b=>`<tr><td><b>${esc(b.f)}</b></td><td>${b.d}</td><td>${b.t}</td><td>${b.i}</td><td>${b.x}</td><td>${b.e}</td></tr>`).join('')}</tbody></table></div>
+ ${S.batches.at(-1).w.length?`<h2 style="margin-top:28px">Rows skipped in the last file</h2><div class="scroll"><table><thead><tr><th>Row</th><th>Username</th><th>Reason</th></tr></thead><tbody>${S.batches.at(-1).w.map(w=>`<tr><td>${w[0]}</td><td>${esc(w[1])}</td><td>${esc(w[2])}</td></tr>`).join('')}</tbody></table></div>`:''}`},
+
+'Queue'(){
+ const l=S.c.filter(c=>c.st==='Queued'),n=night();let t=n?8*60:S.min+4;
+ return head('Queue',btn(S.paused?'Resume queue':'Pause queue','pause','',S.paused?'go':''))+`<div class="figs"><div><strong>${hm(S.min)}</strong>Tehran time<br><small>First messages go out 08:00 to 22:00</small></div><div><strong>${l.length}</strong>First messages waiting<br><small>${S.paused?'Paused':n?'Held until 08:00':'Sending, oldest first'}</small></div><div><strong>${S.left!=null?1:0}</strong>Replies due<br><small>Replies go before first messages, at any hour</small></div></div>
+ <div class="row" style="margin-bottom:14px">${btn('Send the next one now','sendnext','','',S.paused||n||!l.length)}${btn(n?'Set demo clock to 14:20':'Set demo clock to 22:10','clock')}<small>Demo controls</small></div>
+ <div class="scroll"><table><thead><tr><th>To</th><th>Type</th><th>Scheduled</th><th>State</th></tr></thead><tbody>${S.left!=null?`<tr><td>${fa(S.c[0].name)}</td><td>Reply</td><td>In <span class="cd">${Math.ceil(S.left)}</span> seconds</td><td>${tag('Ready')}</td></tr>`:''}${l.map(c=>{const at=hm(t);t+=6;return`<tr><td>${fa(c.name)}</td><td>First message</td><td>${S.paused?'Not scheduled':(n?'Tomorrow ':'')+at}</td><td>${tag(S.paused?'Paused':'Scheduled')}</td></tr>`}).join('')}</tbody></table></div>`},
+
+'Telegram accounts'(){
+ return head('Telegram accounts',btn('Connect an account','connect','','go'))+`<p style="max-width:65ch;margin-bottom:18px">Connect as many of the organization's accounts as you need. Each candidate stays with the account that first wrote to them.</p>
+ <div class="scroll"><table><thead><tr><th>On</th><th>Account</th><th>Status</th><th>Active chats</th><th></th></tr></thead><tbody>${S.acc.map((a,i)=>`<tr><td><input type="checkbox" id="acc-${i}" data-acc="${i}" aria-label="${esc(a.n)} is on" ${a.on?'checked':''}></td><td><b>${fa(a.n)}</b><br><small>@${esc(a.u)}</small></td><td>${tag(a.on?a.st:'Off')}<br><small>${!a.on?`${active(i)} chats on hold`:a.st==='Restricted'?'Until 28 Dec. Its chats wait here.':a.st==='Disconnected'?'Connect again to use it':''}</small></td><td>${active(i)}</td><td>${a.st==='Disconnected'?'':`<button class="link" data-a="disc" data-v="${i}">Disconnect</button>`}</td></tr>`).join('')}</tbody></table></div>`},
+
+'Settings'(){
+ const T={intro:'First message',consent:'AI consent',done:'Completion',human:'Handing over to a person',after:'Message after completion',media:'Voice, photo or file received'};
+ return head('Settings')+`<div class="two"><section><h2>Questions</h2><p class="soft" style="margin-bottom:10px">Changes apply to interviews that start from now on. Interviews already running keep their questions.</p>${S.qs.map((q,i)=>`<div class="q"><input type="checkbox" id="q-${q.k}" data-q="${i}" aria-label="Ask ${esc(q.label)}" ${q.on?'checked':''}><div><b>${esc(q.label)}</b> <small>${esc(q.type)}, ${q.req?'required':'optional'}</small><br>${fa(q.fa)}</div><div class="row">${btn('↑','up',i,'',!i)}${btn('↓','down',i,'',i===S.qs.length-1)}</div></div>`).join('')}
+ <form id="addq" class="form" style="margin-top:14px"><label>New question label<input id="nq-l" required maxlength="40"></label><label>Question in Persian<input id="nq-t" dir="auto" required maxlength="160"></label><button class="btn">Add question</button></form></section>
+ <section class="form" style="align-content:start"><h2>Names and messages</h2><label>Organization<input id="s-org" data-s="org" dir="auto" value="${esc(S.org)}"></label><label>Assistant<input id="s-bot" data-s="bot" dir="auto" value="${esc(S.bot)}"></label>${Object.keys(T).map(k=>`<label>${T[k]}<textarea id="t-${k}" data-t="${k}" dir="auto" rows="${k==='consent'?6:k==='intro'?4:2}">${esc(S.tpl[k])}</textarea></label>`).join('')}<small>Restart the phone demo to see new wording.</small></section></div>`}
+};
+function found(){
+ const F=S.f,t=F.s.trim().toLowerCase().replace(/^@/,''),T=[];
+ if(F.status)T.push(c=>c.st===F.status);if(F.batch)T.push(c=>S.batches[c.batch-1].f===F.batch);if(F.city)T.push(c=>c.city===F.city);
+ if(+F.a1||+F.a2)T.push(c=>c.age!=null&&c.age>=(+F.a1||0)&&c.age<=(+F.a2||999));if(F.skill)T.push(c=>(c.skills||'').split(', ').includes(F.skill));
+ const[k,d]=S.sort;
+ return S.c.filter(c=>(!t||c.name.includes(t)||c.u.toLowerCase().includes(t))&&(!T.length||(F.mode==='any'?T.some(f=>f(c)):T.every(f=>f(c)))))
+ .sort((a,b)=>a[k]==null?1:b[k]==null?-1:d*(typeof a[k]==='number'?a[k]-b[k]:String(a[k]).localeCompare(String(b[k]),'fa')))}
+function csv(){
+ const l=S.sel.length?S.c.filter(c=>S.sel.includes(c.id)):found(),k=['name','u','code','st','city','age','hours','skills','start'];
+ const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return/[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+ return['name,username,code,status,city,age,hours_per_week,skills,start_date',...l.map(c=>k.map(x=>cell(c[x])).join(','))].join('\n')}
+
+function dialog(){
+ const d=$('dlg');if(!S.dlg){if(d.open)d.close();return}
+ if(S.dlg==='export')d.innerHTML=`<h2>Export candidates</h2><p>The finished product will download this as CSV or Excel. In this demo you can copy the CSV.</p><pre id="csv">${esc(csv())}</pre><div class="row">${btn('Copy CSV','copy','','go')}${btn('Close','x')}</div>`;
+ if(S.dlg==='qr'){let r='',s=7;for(let y=0;y<21;y++)for(let x=0;x<21;x++){s=(s*73+41)%1009;const e=(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);if(!e&&s%2)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+  const eye=(x,y)=>`<path fill-rule="evenodd" d="M${x} ${y}h7v7h-7zm1 1v5h5v-5z"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+  d.innerHTML=`<h2>Connect a Telegram account</h2><p>On the phone that holds the account, open Telegram, then Settings, Devices, Link Desktop Device, and scan the code.</p><svg class="qr" viewBox="0 0 21 21" fill="#141a3a" role="img" aria-label="Sample QR code">${r}${eye(0,0)}${eye(14,0)}${eye(0,14)}</svg><p class="soft" style="margin-bottom:14px">This is a sample code and does not connect to Telegram.</p><div class="row">${btn('Pretend it was scanned','scanned','','go')}${btn('Cancel','x')}</div>`}
+ if(!d.open)d.showModal()}
+
+/* ---------- drawing ---------- */
+function phone(){
+ const h=L(),c=S.c[0],a=S.acc[c.acc],r=chips();$('dock').hidden=!S.phone;if(!S.phone)return;
+ const end=h.step==='end'?'The chat has ended. Restart to try another path.':h.step==='done'&&!r.length&&S.left==null?'The interview is finished. Restart to try another path.':'';
+ $('dock').innerHTML=`<div class="dtop"><h2 style="margin:0">Candidate's phone</h2><div class="row">${btn('Restart','restart')}${btn('Hide','phone')}</div></div>
+ <div class="phone"><div class="phead"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="#1b2a78"/><circle cx="19" cy="19" r="6" fill="#ffd36b"/><g stroke="#ffd36b" stroke-width="2.4" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(d=>`<path d="M19 9.5V6.5" transform="rotate(${d} 19 19)"/>`).join('')}</g></svg><div><b>${esc(a.n)}</b><small dir="ltr">@${esc(a.u)}</small></div></div>
+ <div class="msgs" id="pmsgs">${h.msgs.filter(m=>m.f!=='s').map(m=>`<div class="m ${m.f}" dir="auto">${esc(m.t)}<small>${m.m}</small></div>`).join('')}</div></div>
+ <div class="chips"><small>${end||(S.left!=null?`Next reply in <span class="cd">${Math.ceil(S.left)}</span> s (the demo runs 20 times faster)`:'Tap a reply to play the candidate')}</small>${r.map((x,i)=>`<button data-a="say" data-v="${i}" class="${x[2]==='stop'?'x':''}"><span dir="auto">${esc(x[0])}</span><small>${esc(x[1])}</small></button>`).join('')}</div>`;
+ $('pmsgs').scrollTop=1e6}
+function draw(){
+ const f=document.activeElement,id=f?.id,p=f&&'selectionStart'in f?[f.selectionStart,f.selectionEnd]:null,sc=$('people')?.scrollTop;
+ if(S.view==='Conversations'&&!['paused'].includes(chat(S.open).mode)&&!chat(S.open).hold)chat(S.open).unread=0;
+ const nr=S.c.filter(c=>c.st==='Needs review').length;
+ $('nav').innerHTML='<b>Interview desk</b>'+AREAS.map(a=>`<button data-a="go" data-v="${a}" ${a===S.view?'aria-current="page"':''}>${a}${a==='Conversations'&&nr?`<i aria-label="${nr} need review">${nr}</i>`:''}</button>`).join('')+'<p>Demo with made-up people. The AI replies are scripted and nothing is sent to Telegram.</p>';
+ $('main').innerHTML=V[S.view]();phone();dialog();
+ if($('msgs'))$('msgs').scrollTop=1e6;if($('people'))$('people').scrollTop=sc||0;
+ if(id&&$(id)&&!$(id).closest('dialog')){$(id).focus({preventScroll:true});if(p&&p[0]!=null)try{$(id).setSelectionRange(...p)}catch{}}}
+
+const A={
+ go(v){S.view=v;$('main').scrollTop=0},open(v){S.open=+v;S.view='Conversations';S.draft=''},phone(){S.phone=!S.phone},say(v){candidate(+v)},
+ restart(){halt();const c=S.c[0];Object.assign(c,{st:'Contacted',rank:1,city:undefined,age:undefined,hours:undefined,skills:undefined,start:undefined});delete S.chats[0];S.open=0},
+ take(){const h=chat(S.open);if(S.open===0)halt();h.mode='human';h.unread=0;put(S.open,'s','You took over. Any reply that was waiting has been cancelled.')},
+ resume(){const h=chat(S.open);h.mode='ai';put(S.open,'s','AI replies are on again.');if(S.c[S.open].st==='Needs review')setSt(S.open,h.step==='ask'?'In progress':h.step==='consent'?'Awaiting consent':'Contacted');if(S.open===0&&h.pend.length)wait()},
+ close(){const h=chat(S.open);h.mode='off';h.step='end';h.pend=[];if(S.c[S.open].st!=='Completed')setSt(S.open,'Closed');put(S.open,'s','You closed this chat.')},
+ clear(){S.f=fresh().f},sort(k){S.sort=[k,S.sort[0]===k?-S.sort[1]:1]},export(){S.dlg='export'},connect(){S.dlg='qr'},x(){S.dlg=null},
+ scanned(){const n=S.acc.length+1;S.acc.push({n:'آفتاب | مصاحبه '+n.toLocaleString('fa-IR'),u:'sample-account-'+n,st:'Connected',on:true});S.dlg=null},
+ disc(i){S.acc[i].st='Disconnected';S.acc[i].on=false},
+ pause(){S.paused=!S.paused},clock(){S.min=night()?14*60+20:22*60+10},
+ sendnext(){const c=S.c.find(c=>c.st==='Queued'),ok=S.acc.map((a,i)=>i).filter(i=>S.acc[i].on&&S.acc[i].st==='Connected').sort((a,b)=>active(a)-active(b));if(!c||!ok.length)return;c.acc=ok[0];c.st='Contacted';c.rank=1;S.min+=4},
+ import(){const again=S.imports++>0,b=S.batches.length+1;if(!again)NEW.forEach(r=>S.c.push({id:S.c.length,name:r[0],u:r[1],code:r[2],batch:b,st:'Queued',rank:0,acc:null}));
+  const w=[[5,'https://t.me/Sample-Ali','Already imported as @sample-ali with a different code. Skipped, nothing overwritten.'],[6,'','The username is missing.']];
+  S.batches.push({f:'sample-campaign.csv',d:'26 Dec, '+hm(S.min),t:6,i:again?0:4,x:again?5:1,e:1,w:again?[...NEW.map((r,i)=>[i+1,'@'+r[1],'Already imported. Skipped.']),...w]:w})},
+ up(i){i=+i;[S.qs[i-1],S.qs[i]]=[S.qs[i],S.qs[i-1]]},down(i){i=+i;[S.qs[i+1],S.qs[i]]=[S.qs[i],S.qs[i+1]]}};
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='copy'){navigator.clipboard.writeText($('csv').textContent).then(()=>b.textContent='Copied',()=>{getSelection().selectAllChildren($('csv'));b.textContent='Press Ctrl or Cmd + C'});return}
+ A[a](b.dataset.v);draw()});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.f){S.f[d.f]=t.value;draw()}else if(d.d)S.draft=t.value;else if(d.s)S[d.s]=t.value;else if(d.t)S.tpl[d.t]=t.value});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.sel){const i=+d.sel;S.sel=t.checked?[...S.sel,i]:S.sel.filter(x=>x!==i)}
+ else if(d.q)S.qs[d.q].on=t.checked;
+ else if(d.acc){const a=S.acc[d.acc];a.on=t.checked;if(a.on&&a.st==='Disconnected')a.st='Connected';const h=L();if(a.on&&h.hold&&S.c[0].acc===+d.acc){h.hold=false;h.unread=0;put(0,'s','The account is on again.')}
+  if(a.on&&S.c[0].acc===+d.acc&&h.mode==='ai'&&h.pend.length)h.pend.length&&wait()}
+ else return;draw()});
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='comp'){const t=S.draft.trim();if(!t)return;put(S.open,'h',t);S.draft='';draw();$('draft')?.focus()}
+ if(e.target.id==='addq'){S.qs.push({k:'x'+Date.now(),label:$('nq-l').value.trim(),type:'Text',fa:$('nq-t').value.trim(),req:false,on:true});$('nq-l').value=$('nq-t').value='';draw()}});
+$('dlg').addEventListener('close',()=>{S.dlg=null});
+
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+const start=d=>{if(d&&Array.isArray(d.c)&&d.chats){S={...fresh(),...d,left:null};if(!V[S.view])S.view='Overview';if(L().mode==='ai'&&L().pend.length)wait()}draw()};
+draw();hot?.ready?hot.ready(start):hot?.data&&start(hot.data);
+}
+</script>
+</body>
+</html>
